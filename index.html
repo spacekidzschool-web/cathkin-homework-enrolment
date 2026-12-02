@@ -141,7 +141,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:22px}
   <section class="step" data-step="welcome">
     <div class="card">
       <h2>Welcome to Cathkin Academy! <small>Welkom by Cathkin Academy!</small></h2>
-      <p class="lead">Thank you for choosing our Homework Centre. Our after-school programme offers homework support, exam preparation and caring supervision for Grade 1–7 learners, including school collection from Laerskool Westwood, Laerskool Concordia, Martins Primary and Goudrand Primary.</p>
+      <p class="lead">Thank you for choosing our Homework Centre. Our after-school programme offers homework support, exam preparation and caring supervision for Grade R–7 learners, including school collection from Laerskool Westwood, Laerskool Concordia, Martins Primary and Goudrand Primary.</p>
       <div class="info">
         <div><b>R400 once-off</b><span>Enrolment fee · secures your child's place</span></div>
         <div><b>R1 500 per month</b><span>Monthly fee · payable January to December</span></div>
@@ -343,9 +343,14 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:22px}
     <div class="ret-yes">
       <div class="grid">
         <div><label class="f">Grade when joining <em>/ Graad</em> <span class="req">*</span></label>
-          <select data-k="grade" data-req><option value="">Select…</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option></select><div class="err">Please choose the grade.</div></div>
+          <select data-k="grade" data-req><option value="">Select…</option><option>Grade R</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option></select><div class="err">Please choose the grade.</div></div>
         <div><label class="f">Name of school <em>/ Naam van skool</em> <span class="req">*</span></label>
           <select data-k="school" data-req><option value="">Select…</option><option>Laerskool Westwood</option><option>Laerskool Concordia</option><option>Martins Primary</option><option>Goudrand Primary</option><option value="Other">Other school</option></select><div class="err">Please choose the school.</div></div>
+        <div class="full goudrand-lang hidden"><label class="f">Is your child in the English or Afrikaans class at Goudrand Primary? <em>/ Is u kind in die Engelse of Afrikaanse klas by Goudrand Primary?</em> <span class="req">*</span></label>
+          <div class="seg" data-k="goudrandLang">
+            <label><input type="radio" value="English">English</label>
+            <label><input type="radio" value="Afrikaans">Afrikaans</label>
+          </div><div class="err">Please choose English or Afrikaans.</div></div>
         <div class="full other-school hidden"><label class="f">Name of other school <em>/ Naam van skool</em> <span class="req">*</span></label><input type="text" data-k="schoolOther"><div class="err">Please enter the school name.</div></div>
         <div class="full"><label class="f">Must Cathkin Academy collect this child from school? <em>/ Moet ons die kind by die skool gaan haal?</em> <span class="req">*</span></label>
           <div class="seg" data-k="collect">
@@ -443,6 +448,7 @@ function addChild(){
   }));
   node.querySelector('[data-k=school]').addEventListener('change', e => {
     node.querySelector('.other-school').classList.toggle('hidden', e.target.value !== 'Other');
+    node.querySelector('.goudrand-lang').classList.toggle('hidden', e.target.value !== 'Goudrand Primary');
   });
   renumber();
 }
@@ -461,7 +467,7 @@ function readChildren(){
       gender:g('gender'), idno:g('idno'), lang:g('lang'), religion:g('religion'), joining:g('joining') };
     {
       out.grade = g('grade');
-      out.school = g('school') === 'Other' ? g('schoolOther') : g('school');
+      out.school = g('school') === 'Other' ? g('schoolOther') : g('school') === 'Goudrand Primary' ? 'Goudrand Primary (' + r('goudrandLang') + ')' : g('school');
       out.collect = r('collect');
       out.illness = $$('[data-k=illness] input:checked', c).map(i=>i.value);
       out.allergies = g('allergies'); out.learnDiag = g('learnDiag'); out.learnSusp = g('learnSusp');
@@ -521,6 +527,8 @@ function validate(step){
       {
         const so = c.querySelector('[data-k=schoolOther]');
         if (c.querySelector('[data-k=school]').value === 'Other') ok = mark(so, !so.value.trim()) && ok;
+        const gl = c.querySelector('[data-k=goudrandLang]');
+        if (c.querySelector('[data-k=school]').value === 'Goudrand Primary') ok = mark(gl, !gl.querySelector('input:checked')) && ok;
         ['collect','immun'].forEach(k => { const g = c.querySelector('[data-k='+k+']'); ok = mark(g, !g.querySelector('input:checked')) && ok; });
       }
     });
